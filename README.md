@@ -25,10 +25,6 @@ Clone the repository:
 git clone https://github.com/RadinMehrpour/3D-model.git
 ```
 
-Go into the project folder:
-```
-cd three-basic
-```
 Install dependencies:
 ```
 npm install
