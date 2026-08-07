@@ -21,22 +21,24 @@ This project demonstrates the basics of creating a 3D scene, including:
 
 Clone the repository:
 
-```bash
-git clone your-repository-url
+```
+git clone https://github.com/RadinMehrpour/3D-model.git
+```
 
 Go into the project folder:
-
+```
 cd three-basic
-
+```
 Install dependencies:
-
+```
 npm install
+```
 ▶️ Run Project
 
 Start the development server:
-
+```
 npm run dev
-
+```
 Open the local URL shown by Vite in your browser.
 
 📁 Project Structure
@@ -50,6 +52,7 @@ three-basic/
 ├── index.html
 ├── package.json
 └── README.md
+
 🎯 Features
 
 ✅ 3D scene with Three.js
@@ -59,6 +62,5 @@ three-basic/
 ✅ Mouse camera controls
 ✅ Texture support
 
-📚 Learning Goals
 
 This project was created to learn the fundamentals of Three.js and 3D web development.
