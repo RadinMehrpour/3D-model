@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 // Scene
 const scene = new THREE.Scene();
@@ -29,9 +29,9 @@ renderer.setSize(
 );
 
 renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 document.body.appendChild(renderer.domElement);
-
 
 // Orbit Controls
 const controls = new OrbitControls(
@@ -41,23 +41,11 @@ const controls = new OrbitControls(
 
 controls.enableDamping = true;
 
+controls.enableZoom = true;
+controls.enablePan = true;
 
-// Cube
-const cubeGeometry = new THREE.BoxGeometry();
-
-const cubeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x00ff00
-});
-
-
-const cube = new THREE.Mesh(
-    cubeGeometry,
-    cubeMaterial
-);
-
-cube.castShadow = true;
-
-scene.add(cube);
+controls.minDistance = 2;
+controls.maxDistance = 10;
 
 
 // Floor
@@ -80,6 +68,91 @@ floor.receiveShadow = true;
 
 scene.add(floor);
 
+const gridHelper = new THREE.GridHelper(10, 10);
+scene.add(gridHelper);
+
+// GLTF Loader
+let loadedModel = null;
+
+const loader = new GLTFLoader();
+
+loader.load(
+    "./models/model.glb",
+
+    (gltf) => {
+        loadedModel = gltf.scene;
+
+        loadedModel.scale.set(1, 1, 1);
+        loadedModel.position.set(0, 0, 0);
+
+        loadedModel.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+            }
+        });
+
+        scene.add(loadedModel);
+
+        function fitCameraToModel(model) {
+    const box = new THREE.Box3().setFromObject(model);
+
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    const maxSize = Math.max(
+        size.x,
+        size.y,
+        size.z
+    );
+
+    const fitHeightDistance =
+        maxSize /
+        (2 * Math.atan(
+            Math.PI * camera.fov / 360
+        ));
+
+    const fitWidthDistance =
+        fitHeightDistance /
+        camera.aspect;
+
+    const distance = 1.2 *
+        Math.max(
+            fitHeightDistance,
+            fitWidthDistance
+        );
+
+    camera.position.set(
+        center.x,
+        center.y + maxSize * 0.2,
+        center.z + distance
+    );
+
+    camera.lookAt(center);
+
+    controls.target.copy(center);
+
+    controls.update();
+}
+
+const box = new THREE.Box3().setFromObject(loadedModel);
+
+const size = box.getSize(new THREE.Vector3());
+
+const center = box.getCenter(new THREE.Vector3());
+
+console.log("Model size:", size);
+console.log("Model center:", center);
+
+        console.log("Model loaded:", loadedModel);
+    },
+
+    undefined,
+
+    (error) => {
+        console.error("Error loading model:", error);
+    }
+);
 
 // Light
 const directionalLight = new THREE.DirectionalLight(
@@ -107,9 +180,6 @@ scene.add(ambientLight);
 function animate(){
 
     requestAnimationFrame(animate);
-
-    cube.rotation.x += 0.01;
-    cube.rotation.y += 0.01;
 
     controls.update();
 
